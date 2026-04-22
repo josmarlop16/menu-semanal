@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Menú Semanal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F5F0E8;
+    --warm-white: #FDFAF5;
+    --charcoal: #1C1C1A;
+    --brown: #6B4C3B;
+    --terracotta: #C1693A;
+    --sage: #7A8C6E;
+    --gold: #C9A84C;
+    --extra: #7B68A0;
+    --light-sage: #EEF2EA;
+    --light-terracotta: #FAF0EA;
+    --light-extra: #F0EEF6;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background-color: var(--cream); color: var(--charcoal); font-family: 'DM Sans', sans-serif; min-height: 100vh; padding: 48px 24px; }
+  .page { max-width: 960px; margin: 0 auto; }
+
+  header { text-align: center; margin-bottom: 56px; }
+  .header-line { width: 60px; height: 2px; background: var(--gold); margin: 0 auto 20px; }
+  header h1 { font-family: 'Playfair Display', serif; font-size: clamp(2.2rem,5vw,3.4rem); font-weight: 400; color: var(--charcoal); line-height: 1.15; }
+  header h1 em { font-style: italic; color: var(--terracotta); }
+  header p { margin-top: 14px; font-size: 0.85rem; font-weight: 300; color: var(--brown); letter-spacing: 2px; text-transform: uppercase; }
+
+  .legend { display: flex; gap: 20px; justify-content: center; margin-bottom: 48px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--brown); font-weight: 500; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .dot-a { background: var(--terracotta); }
+  .dot-b { background: var(--sage); }
+  .dot-c { background: var(--extra); }
+
+  /* DAY CARD */
+  .day-card { background: var(--warm-white); border-radius: 4px; margin-bottom: 16px; overflow: hidden; border: 1px solid rgba(107,76,59,0.1); animation: fadeUp 0.5s ease both; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+  .day-card:nth-child(1){animation-delay:.05s} .day-card:nth-child(2){animation-delay:.1s} .day-card:nth-child(3){animation-delay:.15s} .day-card:nth-child(4){animation-delay:.2s} .day-card:nth-child(5){animation-delay:.25s}
+
+  .day-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 28px; background: var(--charcoal); cursor: pointer; user-select: none; }
+  .day-name { font-family: 'Playfair Display', serif; font-size: 1.25rem; color: var(--cream); font-weight: 400; }
+  .day-number { font-size: 0.72rem; color: var(--gold); font-weight: 500; letter-spacing: 2px; text-transform: uppercase; }
+  .toggle-icon { color: var(--gold); font-size: 1.1rem; transition: transform 0.3s ease; }
+  .day-card.open .toggle-icon { transform: rotate(180deg); }
+  .day-body { display: none; }
+  .day-card.open .day-body { display: block; }
+
+  /* SECTION LABELS */
+  .section-label { text-align: center; padding: 8px; background: rgba(107,76,59,0.06); font-size: 0.68rem; letter-spacing: 2px; color: var(--brown); text-transform: uppercase; font-weight: 500; border-top: 1px solid rgba(107,76,59,0.08); }
+
+  /* OPTIONS ROW */
+  .options-row { display: grid; grid-template-columns: 1fr 1fr 1fr; }
+  .options-row-shared { display: block; }
+
+  /* OPTION BOXES */
+  .option { padding: 22px 22px 18px; border-right: 1px solid rgba(107,76,59,0.09); }
+  .option:last-child { border-right: none; }
+  .option-a { background: var(--light-terracotta); }
+  .option-b { background: var(--light-sage); }
+  .option-c { background: var(--light-extra); }
+  .option-shared { padding: 20px 28px 16px; background: #F9F6F0; border-top: 1px solid rgba(107,76,59,0.08); }
+
+  /* BADGES */
+  .option-label { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .badge { font-size: 0.68rem; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; padding: 3px 10px; border-radius: 20px; }
+  .badge-a { background: var(--terracotta); color: white; }
+  .badge-b { background: var(--sage); color: white; }
+  .badge-c { background: var(--extra); color: white; }
+  .badge-shared { background: var(--gold); color: var(--charcoal); }
+  .who-tag { font-size: 0.68rem; color: var(--brown); font-style: italic; }
+
+  .dish-name { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; color: var(--charcoal); margin-bottom: 6px; line-height: 1.3; }
+  .dish-desc { font-size: 0.8rem; color: var(--brown); line-height: 1.6; font-weight: 300; }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+  .tag { display: inline-flex; align-items: center; gap: 4px; font-size: 0.68rem; font-weight: 500; padding: 3px 9px; border-radius: 20px; }
+  .tag-protein { background: rgba(201,168,76,0.2); color: var(--charcoal); text-transform: uppercase; letter-spacing: 0.5px; }
+  .tag-noqueso { background: rgba(122,140,110,0.2); color: var(--sage); }
+
+  /* RECIPE DROPDOWN */
+  .recipe-toggle { display: flex; align-items: center; gap: 6px; margin-top: 12px; cursor: pointer; user-select: none; font-size: 0.75rem; font-weight: 500; color: var(--brown); opacity: 0.8; transition: opacity 0.2s; }
+  .recipe-toggle:hover { opacity: 1; }
+  .recipe-toggle svg { transition: transform 0.25s; flex-shrink: 0; }
+  .recipe-toggle.open svg { transform: rotate(180deg); }
+  .recipe-body { display: none; margin-top: 10px; border-top: 1px solid rgba(107,76,59,0.12); padding-top: 10px; }
+  .recipe-body.open { display: block; }
+
+  .recipe-section-title { font-size: 0.68rem; font-weight: 500; letter-spacing: 1.2px; text-transform: uppercase; color: var(--brown); margin-bottom: 6px; margin-top: 10px; }
+  .recipe-section-title:first-child { margin-top: 0; }
+
+  .ingredients-list { list-style: none; display: flex; flex-direction: column; gap: 3px; }
+  .ingredients-list li { font-size: 0.78rem; color: var(--charcoal); font-weight: 300; display: flex; align-items: baseline; gap: 6px; }
+  .ingredients-list li::before { content: "·"; color: var(--gold); font-size: 1rem; line-height: 1; flex-shrink: 0; }
+
+  .steps-list { list-style: none; display: flex; flex-direction: column; gap: 5px; counter-reset: steps; }
+  .steps-list li { font-size: 0.78rem; color: var(--charcoal); font-weight: 300; display: flex; align-items: baseline; gap: 8px; line-height: 1.5; counter-increment: steps; }
+  .steps-list li::before { content: counter(steps); font-size: 0.65rem; font-weight: 600; color: white; background: var(--brown); border-radius: 50%; width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+
+  footer { text-align: center; margin-top: 48px; padding-top: 32px; border-top: 1px solid rgba(107,76,59,0.15); }
+  footer p { font-size: 0.78rem; color: var(--brown); font-weight: 300; letter-spacing: 0.5px; line-height: 1.9; }
+
+  @media (max-width: 700px) {
+    .options-row { grid-template-columns: 1fr; }
+    .option { border-right: none; border-bottom: 1px solid rgba(107,76,59,0.09); }
+    .option:last-child { border-bottom: none; }
+    body { padding: 24px 14px; }
+    .day-header { padding: 16px 18px; }
+    .option, .option-shared { padding: 18px 16px 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <div class="header-line"></div>
+  <h1>Menú Semanal<br><em>Comidas</em></h1>
+  <p>Proteína · Equilibrio · Sencillez</p>
+</header>
+
+<div class="legend">
+  <div class="legend-item"><div class="dot dot-a"></div> Opción A — con queso (tú)</div>
+  <div class="legend-item"><div class="dot dot-b"></div> Opción B — sin queso (María)</div>
+  <div class="legend-item"><div class="dot dot-c"></div> Opción C — alternativa extra</div>
+</div>
+
+<!-- ═══════════════ LUNES ═══════════════ -->
+<div class="day-card open" onclick="toggleDay(this)">
+  <div class="day-header">
+    <div><div class="day-number">Día 01</div><div class="day-name">Lunes</div></div>
+    <div class="toggle-icon">▾</div>
+  </div>
+  <div class="day-body">
+
+    <div class="section-label">Primer plato</div>
+    <div class="options-row">
+      <div class="option option-a">
+        <div class="option-label"><span class="badge badge-a">A</span><span class="who-tag">tú</span></div>
+        <div class="dish-name">Crema de calabaza y jengibre</div>
+        <div class="dish-desc">Dulce, reconfortante y muy fácil.</div>
+        <div class="tags"><span class="tag tag-protein">🌿 verdura</span></div>
+        <div class="recipe-toggle" onclick="toggleRecipe(event, this)">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="#6B4C3B" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Ingredientes y pasos
+        </div>
+        <div class="recipe-body">
+          <div class="recipe-section-title">Ingredientes (2p)</div>
+          <ul class="ingredients-list">
+            <li>500g calabaza pelada en dados</li>
+            <li>1 cebolla</li>
+            <li>2 dientes de ajo</li>
+            <li>1 trocito de jengibre fresco (~1cm)</li>
+            <li>500ml caldo de verduras</li>
+            <li>Aceite de oliva, sal, pimienta</li>
+          </ul>
+          <div class="recipe-section-title">Pasos</div>
+          <ol class="steps-list">
+            <li>Pocha cebolla y ajo con aceite a fuego medio, 5 min.</li>
+            <li>Añade la calabaza y el jengibre rallado, rehoga 2 min.</li>
+            <li>Cubre con el caldo y cuece 20 min a fuego medio.</li>
+            <li>Tritura hasta textura fina. Rectifica sal.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="option option-b">
+        <div class="option-label"><span class="badge badge-b">B</span><span class="who-tag">María</span></div>
+        <div class="dish-name">Ensalada de tomate con pepino y cebolleta</div>
+        <div class="dish-desc">Fresca y sin complicación. Que el tomate sea bueno.</div>
+        <div class="tags"><span class="tag tag-protein">🌿 verdura fresca</span></div>
+        <div class="recipe-toggle" onclick="toggleRecipe(event, this)">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="#6B4C3B" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Ingredientes y pasos
+        </div>
+        <div class="recipe-body">
+          <div class="recipe-section-title">Ingredientes (2p)</div>
+          <ul class="ingredients-list">
+            <li>3 tomates maduros grandes</li>
+            <li>1 pepino</li>
+            <li>1 cebolleta</li>
+            <li>Aceite de oliva virgen extra</li>
+            <li>Vinagre de jerez, sal</li>
+          </ul>
+          <div class="recipe-section-title">Pasos</div>
+          <ol class="steps-list">
+            <li>Corta tomate en rodajas, pepino en medias lunas, cebolleta fina.</li>
+            <li>Coloca en fuente. Sal, aceite generoso y un chorrito de vinagre.</li>
+            <li>Reposar 5 min antes de servir.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="option option-c">
+        <div class="option-label"><span class="badge badge-c">C</span><span class="who-tag">extra</span></div>
+        <div class="dish-name">Gazpacho clásico</div>
+        <div class="dish-desc">Se hace en 10 minutos y se guarda en la nevera toda la semana.</div>
+        <div class="tags"><span class="tag tag-protein">🌿 verdura</span></div>
+        <div class="recipe-toggle" onclick="toggleRecipe(event, this)">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="#6B4C3B" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Ingredientes y pasos
+        </div>
+        <div class="recipe-body">
+          <div class="recipe-section-title">Ingredientes (2p)</div>
+          <ul class="ingredients-list">
+            <li>500g tomate maduro</li>
+            <li>½ pepino pelado</li>
+            <li>½ pimiento verde</li>
+            <li>1 diente de ajo</li>
+            <li>50ml aceite de oliva virgen extra</li>
+            <li>Vinagre de jerez, sal</li>
+          </ul>
+          <div class="recipe-section-title">Pasos</div>
+          <ol class="steps-list">
+            <li>Tritura todo en batidora hasta textura fina.</li>
+            <li>Cuela si quieres más fino.</li>
+            <li>Añade aceite, vinagre y sal al gusto.</li>
+            <li>Enfriar mínimo 1h en nevera antes de servir.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Segundo plato</div>
+    <div class="options-row">
+      <div class="option option-a">
+        <div class="option-label"><span class="badge badge-a">A</span><span class="who-tag">tú</span></div>
+        <div class="dish-name">Pechuga de pollo con feta y tomates cherry</div>
+        <div class="dish-desc">Sobre rúcula, con feta desmigado y aliño de limón.</div>
+        <div class="tags"><span class="tag tag-protein">🍗 ~38g proteína</span></div>
+        <div class="recipe-toggle" onclick="toggleRecipe(event, this)">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="#6B4C3B" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Ingredientes y pasos
+        </div>
+        <div class="recipe-body">
+          <div class="recipe-section-title">Ingredientes (1p)</div>
+          <ul class="ingredients-list">
+            <li>1 pechuga de pollo (180-200g)</li>
+            <li>60g queso feta</li>
+            <li>Tomates cherry (un puñado)</li>
+            <li>Rúcula</li>
+            <li>Ajo en polvo, orégano, sal</li>
+            <li>Aceite de oliva, zumo de limón</li>
+          </ul>
+          <div class="recipe-section-title">Pasos</div>
+          <ol class="steps-list">
+            <li>Salpimenta la pechuga y espolvorea ajo en polvo y orégano.</li>
+            <li>Plancha a fuego alto 4 min por cada lado.</li>
+            <li>Reposa 2 min y lamina.</li>
+            <li>Sirve sobre rúcula con cherry partidos y feta desmigado.</li>
+            <li>Aliña con aceite y limón.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="option option-b">
+        <div class="option-label"><span class="badge badge-b">B</span><span class="who-tag">María</span></div>
+        <div class="dish-name">Pechuga de pollo con aguacate y tomates cherry</div>
+        <div class="dish-desc">Igual que la A pero con aguacate en lugar del feta.</div>
+        <div class="tags"><span class="tag tag-protein">🍗 ~37g proteína</span><span class="tag tag-noqueso">🧀 sin queso</span></div>
+        <div class="recipe-toggle" onclick="toggleRecipe(event, this)">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="#6B4C3B" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Ingredientes y pasos
+        </div>
+        <div class="recipe-body">
+          <div class="recipe-section-title">Ingredientes (1p)</div>
+          <ul class="ingredients-list">
+            <li>1 pechuga de pollo (180-200g)</li>
+            <li>½ aguacate maduro</li>
+            <li>Tomates cherry (un puñado)</li>
+            <li>Rúcula</li>
+            <li>Ajo en polvo, orégano, sal</li>
+            <li>Aceite de oliva, zumo de limón</li>
+          </ul>
+          <div class="recipe-section-title">Pasos</div>
+          <ol class="steps-list">
+            <li>Igual que la opción A hasta laminar el pollo.</li>
+            <li>Laminado el aguacate con unas escamas de sal por encima.</li>
+            <li>Sirve sobre rúcula con cherry y el aguacate.</li>
+            <li>Aliña con aceite y limón.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="option option-c">
+        <div class="option-label"><span class="badge badge-c">C</span><span class="who-tag">extra</span></div>
+        <div class="dish-name">Muslos de pollo al ajillo</div>
+        <div class="dish-desc">Clásico infalible. Sin queso, apto para los dos.</div>
+        <div class="tags"><span class="tag tag-protein">🍗 ~35g proteína</span></div>
+        <div class="recipe-toggle" onclick="toggleRecipe(event, this)">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="#6B4C3B" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Ingredientes y pasos
+        </div>
+        <div class="recipe-body">
+          <div class="recipe-section-title">Ingredientes (2p)</div>
+          <ul class="ingredients-list">
+            <li>4 muslos de pollo con piel</li>
+            <li>8 dientes de ajo enteros con piel</li>
+            <li>100ml vino blanco</li>
+            <li>Aceite de oliva, sal, pimienta, laurel</li>
+          </ul>
+          <div class="recipe-section-title">Pasos</div>
+          <ol class="steps-list">
+            <li>Sella los muslos salpimentados en aceite caliente, 4 min por lado.</li>
+            <li>Añade los ajos y el laurel, dora 1 min.</li>
+            <li>Vierte el vino, tapa y cuece a fuego medio 25 min.</li>
+            <li>Destapa los últimos 5 min para que reduzca la salsa.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════ MARTES ═══════════════ -->
+<div class="day-card open" onclick="toggleDay(this)">
+  <div class="day-header">
+    <div><div class="day-number">Día 02</div><div class="day-name">Martes</div></div>
+    <div class="toggle-icon">▾</div>
+  </div>
+  <div class="day-body">
+
+    <div class="section-label">Primer plato — compartido</div>
+    <div class="options-row">
+      <div class="option option-a" style="grid-column: 1/3">
+        <div class="option-label"><span class="badge badge-shared">A + B</span><span class="who-tag">los dos</span></div>
+        <div class="dish-name">Ensalada de garbanzos con pimentón ahumado</div>
+        <div class="dish-desc">Garbanzos de bote, sin cocción. Listo en 5 minutos.</div>
+        <div class="tags"><span class="tag tag-protein">🫘 ~14g proteína</span></div>
+        <div class="recipe-toggle" onclick="toggleRecipe(event, this)">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="#6B4C3B" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Ingredientes y pasos
+        </div>
+        <div class="recipe-body">
+          <div class="recipe-section-title">Ingredientes (2p)</div>
+          <ul class="ingredients-list">
+            <li>1 bote garbanzos cocidos (400g)</li>
+            <li>1 pimiento rojo asado (de bote)</li>
+            <li>1 pepino</li>
+            <li>1 tomate</li>
+            <li>Pimentón ahumado, aceite, vinagre, sal</li>
+          </ul>
+          <div class="recipe-section-title">Pasos</div>
+          <ol class="steps-list">
+            <li>Escurre y aclara los garbanzos.</li>
+            <li>Corta pimiento, pepino y tomate en dados.</li>
+            <li>Mezcla todo, aliña con aceite, vinagre y sal.</li>
+            <li>Espolvorea pimentón ahumado generoso por encima.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="option option-c">
+        <div class="option-label"><span class="badge badge-c">C</span><span class="who-tag">extra</span></div>
+        <div class="dish-name">Crema de brócoli</div>
+        <div class="dish-desc">Ligera y muy saciante. Sin nata.</div>
+        <div class="tags"><span class="tag tag-protein">🌿 verdura</span></div>
+        <div class="recipe-toggle" onclick="toggleRecipe(event, this)">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="#6B4C3B" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Ingredientes y pasos
+        </div>
+        <div class="recipe-body">
+          <div class="recipe-section-title">Ingredientes (2p)</div>
+          <ul class="ingredients-list">
+            <li>1 brócoli grande (400g)</li>
+            <li>1 patata mediana</li>
+            <li>1 cebolla</li>
+            <li>600ml caldo de verduras</li>
+            <li>Aceite, sal, pimienta, nuez moscada</li>
+          </ul>
+          <div class="recipe-section-title">Pasos</div>
+          <ol class="steps-list">
+            <li>Pocha cebolla 5 min. Añade brócoli y patata en trozos.</li>
+            <li>Cubre con caldo, cuece 18 min.</li>
+            <li>Tritura, rectifica sal y añade pizca de nuez moscada.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Segundo plato — compartido</div>
+    <div class="options-row">
+      <div class="option option-a" style="grid-column: 1/3">
+        <div class="option-label"><span class="badge badge-shared">A + B</span><span class="who-tag">los dos</span></div>
+        <div class="dish-name">Salmón al horno con limón y eneldo</div>
+        <div class="dish-desc">12 minutos de horno. No necesita más.</div>
+        <div class="tags"><span class="tag tag-protein">🐟 ~40g proteína</span></div>
+        <div class="recipe-toggle" onclick="toggleRecipe(event, this)">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="#6B4C3B" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Ingredientes y pasos
+        </div>
+        <div class="recipe-body">
+          <div class="recipe-section-title">Ingredientes (2p)</div>
+          <ul class="ingredients-list">
+            <li>2 lomos de salmón (~200g cada uno)</li>
+            <li>1 limón en rodajas</li>
+            <li>Eneldo seco (o fresco)</li>
+            <li>Aceite de oliva, sal, pimienta</li>
+            <li>Guarnición: 1 brócoli o judías verdes</li>
+          </ul>
+          <div class="recipe-section-title">Pasos</div>
+          <ol class="steps-list">
+            <li>Precalienta horno a 200°C.</li>
+            <li>Coloca el salmón sobre papel de horno. Sal, pimienta, aceite y eneldo.</li>
+            <li>Pon rodajas de limón encima.</li>
+            <li>Hornea 12-14 min según grosor. El centro puede quedar ligeramente rosado.</li>
+            <li>Acompaña con brócoli al vapor salteado con ajo.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="option option-c">
+        <div class="option-label"><span class="badge badge-c">C</span><span class="who-tag">extra</span></div>
+        <div class="dish-name">Atún a la plancha con salsa de soja y sésamo</div>
+        <div class="dish-desc">Vuelta y vuelta, rosado por dentro. Sabor potente.</div>
+        <div class="tags"><span class="tag tag-protein">🐟 ~42g proteína</span></div>
+        <div class="recipe-toggle" onclick="toggleRecipe(event, this)">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="#6B4C3B" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Ingredientes y pasos
+        </div>
+        <div class="recipe-body">
+          <div class="recipe-section-title">Ingredientes (2p)</div>
+          <ul class="ingredients-list">
+            <li>2 lomos de atún fresco (~180g)</li>
+            <li>2 cucharadas salsa de soja</li>
+            <li>1 cucharada aceite de sésamo</li>
+            <li>Sésamo tostado</li>
+            <li>Jengibre en polvo, lima</li>
+          </ul>
+          <div class="recipe-section-title">Pasos</div>
+          <ol class="steps-list">
+            <li>Marina el atún 10 min con soja, sésamo y jengibre.</li>
+            <li>Plancha muy caliente, 90 segundos por cada lado.</li>
+            <li>Lamina y sirve con sésamo tostado y zumo de lima.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════ MIÉRCOLES ═══════════════ -->
+<div class="day-card open" onclick="toggleDay(this)">
+  <div class="day-header">
+    <div><div class="day-number">Día 03</div><div class="day-name">Miércoles</div></div>
+    <div class="toggle-icon">▾</div>
+  </div>
+  <div class="day-body">
+
+    <div class="section-label">Primer plato — compartido</div>
+    <div class="options-row">
+      <div class="option option-a" style="grid-column: 1/3">
+        <div class="option-label"><span class="badge badge-shared">A + B</span><span class="who-tag">los dos</span></div>
+        <div class="dish-name">Caldo casero con fideos y verduras</div>
+        <div class="dish-desc">Tu caldo de huesos. Fideos finos cocidos dentro. Lo más.</div>
+        <div class="tags"><span class="tag tag-protein">🍲 reconfortante</span></div>
+        <div class="recipe-toggle" onclick="toggleRecipe(event, this)">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="#6B4C3B" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Ingredientes y pasos
+        </div>
+        <div class="recipe-body">
+          <div class="recipe-section-title">Ingredientes (2p)</div>
+          <ul class="ingredients-list">
+            <li>1 litro de tu caldo de huesos</li>
+            <li>80g fideos finos (nº 2 o cabellín)</li>
+            <li>1 zanahoria cocida en dados</li>
+            <li>Sal al gusto</li>
+          </ul>
+          <div class="recipe-section-title">Pasos</div>
+          <ol class="steps-list">
+            <li>Cuela el caldo y llévalo a ebullición.</li>
+            <li>Añade los fideos y cuece el tiempo que indica el paquete.</li>
+            <li>Incorpora la zanahoria en dados. Rectifica sal.</li>
+            <li>Servir inmediatamente.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="option option-c">
+        <div class="option-label"><span class="badge badge-c">C</span><span class="who-tag">extra</span></div>
+        <div class="dish-name">Caldo con huevo escalfado</div>
+        <div class="dish-desc">El mismo caldo pero con un huevo escalfado dentro. Sube la proteína del primero.</div>
+        <div class="tags"><span class="tag tag-protein">🥚 +6g proteína</span></div>
+        <div class="recipe-toggle" onclick="toggleRecipe(event, this)">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="#6B4C3B" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Ingredientes y pasos
+        </div>
+        <div class="recipe-body">
+          <div class="recipe-section-title">Ingredientes (2p)</div>
+          <ul class="ingredients-list">
+            <li>1 litro caldo de huesos</li>
+            <li>2 huevos frescos</li>
+            <li>80g fideos finos</li>
+            <li>Un chorrito de vinagre</li>
+          </ul>
+          <div class="recipe-section-title">Pasos</div>
+          <ol class="steps-list">
+            <li>Cuece los fideos en el caldo como en la opción A+B.</li>
+            <li>Baja el fuego al mínimo, añade un chorrito de vinagre.</li>
+            <li>Crea un remolino suave y casca el huevo dentro.</li>
+            <li>Cuece 3 min. El huevo se queda con yema líquida. Sirve en el bol.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Segundo plato</div>
+    <div class="options-row">
+      <div class="option option-a">
+        <div class="option-label"><span class="badge badge-a">A</span><span class="who-tag">tú</span></div>
+        <div class="dish-name">Solomillo de cerdo con manchego y pimientos</div>
+        <div class="dish-desc">El calor del solomillo funde el manchego solo.</div>
+        <div class="tags"><span class="tag tag-protein">🥩 ~42g proteína</span></div>
+        <div class="recipe-toggle" onclick="toggleRecipe(event, this)">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="#6B4C3B" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Ingredientes y pasos
+        </div>
+        <div class="recipe-body">
+          <div class="recipe-section-title">Ingredientes (1p)</div>
+          <ul class="ingredients-list">
+            <li>180g solomillo de cerdo en medallones</li>
+            <li>2 lonchas queso manchego curado</li>
+            <li>Pimientos del piquillo (4-5 de bote)</li>
+            <li>2 dientes de ajo, aceite, sal, pimienta</li>
+          </ul>
+          <div class="recipe-section-title">Pasos</div>
+          <ol class="steps-list">
+            <li>Salpimenta los medallones y márcalos en plancha muy caliente, 3 min por lado.</li>
+            <li>Apaga el fuego, pon el manchego encima y tapa 1 min para que se funda.</li>
+            <li>En otra sartén, saltea los piquillos con ajo laminado 3 min.</li>
+            <li>Sirve los medallones sobre los pimientos.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="option option-b">
+        <div class="option-label"><span class="badge badge-b">B</span><span class="who-tag">María</span></div>
+        <div class="dish-name">Solomillo de cerdo con almendras y pimientos</div>
+        <div class="dish-desc">Mismo solomillo. Las almendras tostadas dan el crujiente.</div>
+        <div class="tags"><span class="tag tag-protein">🥩 ~41g proteína</span><span class="tag tag-noqueso">🧀 sin queso</span></div>
+        <div class="recipe-toggle" onclick="toggleRecipe(event, this)">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="#6B4C3B" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Ingredientes y pasos
+        </div>
+        <div class="recipe-body">
+          <div class="recipe-section-title">Ingredientes (1p)</div>
+          <ul class="ingredients-list">
+            <li>180g solomillo de cerdo en medallones</li>
+            <li>20g almendras laminadas</li>
+            <li>Pimientos del piquillo (4-5 de bote)</li>
+            <li>2 dientes de ajo, aceite, sal, pimienta</li>
+          </ul>
+          <div class="recipe-section-title">Pasos</div>
+          <ol class="steps-list">
+            <li>Tuesta las almendras en sartén seca 1-2 min hasta doradas. Reserva.</li>
+            <li>Solomillo igual que la opción A, sin el queso.</li>
+            <li>Saltea los piquillos con ajo.</li>
+            <li>Sirve los medallones con las almendras esparcidas por encima.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="option option-c">
+        <div class="option-label"><span class="badge badge-c">C</span><span class="who-tag">extra</span></div>
+        <div class="dish-name">Solomillo de cerdo al Pedro Ximénez</div>
+        <div class="dish-desc">Reducción rápida con mucho sabor. Sin queso, apto para los dos.</div>
+        <div class="tags"><span class="tag tag-protein">🥩 ~42g proteína</span></div>
+        <div class="recipe-toggle" onclick="toggleRecipe(event, this)">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="#6B4C3B" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Ingredientes y pasos
+        </div>
+        <div class="recipe-body">
+          <div class="recipe-section-title">Ingredientes (2p)</div>
+          <ul class="ingredients-list">
+            <li>360g solomillo en medallones</li>
+            <li>100ml Pedro Ximénez</li>
+            <li>1 chalota picada</li>
+            <li>Aceite, sal, pimienta, mantequilla (opcional)</li>
+          </ul>
+          <div class="recipe-section-title">Pasos</div>
+          <ol class="steps-list">
+            <li>Sella los medallones 3 min por lado. Retira y reserva.</li>
+            <li>En la misma sartén, pocha la chalota 2 min.</li>
+            <li>Vierte el PX, rasca el fondo y reduce a la mitad.</li>
+            <li>Devuelve el solomillo a la sartén 1 min para que se impregne.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════ JUEVES ═══════════════ -->
+<div class="day-card open" onclick="toggleDay(this)">
+  <div class="day-header">
+    <div><div class="day-number">Día 04</div><div class="day-name">Jueves</div></div>
+    <div class="toggle-icon">▾</div>
+  </div>
+  <div class="day-body">
+
+    <div class="section-label">Primer plato — compartido</div>
+    <div class="options-row">
+      <div class="option option-a" style="grid-column: 1/3">
+        <div class="option-label"><span class="badge badge-shared">A + B</span><span class="who-tag">los dos</span></div>
+        <div class="dish-name">Crema de zanahoria y naranja</div>
+        <div class="dish-desc">Dulce, suave y muy fácil. La naranja le da un toque diferente.</div>
+        <div class="tags"><span class="tag tag-protein">🌿 verdura</span></div>
+        <div class="recipe-toggle" onclick="toggleRecipe(event, this)">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="#6B4C3B" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Ingredientes y pasos
+        </div>
+        <div class="recipe-body">
+          <div class="recipe-section-title">Ingredientes (2p)</div>
+          <ul class="ingredients-list">
+            <li>4 zanahorias grandes</li>
+            <li>1 cebolla</li>
+            <li>Zumo de ½ naranja</li>
+            <li>500ml caldo de verduras</li>
+            <li>Aceite, sal, pimienta</li>
+          </ul>
+          <div class="recipe-section-title">Pasos</div>
+          <ol class="steps-list">
+            <li>Pocha cebolla 5 min, añade zanahoria en rodajas.</li>
+            <li>Cubre con caldo y cuece 20 min.</li>
+            <li>Tritura, añade el zumo de naranja y rectifica sal.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="option option-c">
+        <div class="option-label"><span class="badge badge-c">C</span><span class="who-tag">extra</span></div>
+        <div class="dish-name">Ensalada de espinacas con huevo duro</div>
+        <div class="dish-desc">Espinacas frescas, huevo duro, tomate y vinagreta. Rápida y nutritiva.</div>
+        <div class="tags"><span class="tag tag-protein">🥚 ~12g proteína</span></div>
+        <div class="recipe-toggle" onclick="toggleRecipe(event, this)">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="#6B4C3B" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Ingredientes y pasos
+        </div>
+        <div class="recipe-body">
+          <div class="recipe-section-title">Ingredientes (2p)</div>
+          <ul class="ingredients-list">
+            <li>150g espinacas baby</li>
+            <li>2 huevos duros</li>
+            <li>1 tomate</li>
+            <li>Aceite, vinagre, sal, mostaza</li>
+          </ul>
+          <div class="recipe-section-title">Pasos</div>
+          <ol class="steps-list">
+            <li>Cuece los huevos 10 min en agua hirviendo. Pela y parte en cuartos.</li>
+            <li>Coloca espinacas, tomate en dados y huevo.</li>
+            <li>Vinagreta: aceite, vinagre, sal y media cucharadita de mostaza.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Segundo plato — compartido</div>
+    <div class="options-row">
+      <div class="option option-a" style="grid-column: 1/3">
+        <div class="option-label"><span class="badge badge-shared">A + B</span><span class="who-tag">los dos</span></div>
+        <div class="dish-name">Contramuslos de pollo al horno con patatas</div>
+        <div class="dish-desc">Bandeja al horno. Lo metes y te olvidas 40 minutos.</div>
+        <div class="tags"><span class="tag tag-protein">🍗 ~38g proteína</span></div>
+        <div class="recipe-toggle" onclick="toggleRecipe(event, this)">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="#6B4C3B" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Ingredientes y pasos
+        </div>
+        <div class="recipe-body">
+          <div class="recipe-section-title">Ingredientes (2p)</div>
+          <ul class="ingredients-list">
+            <li>4 contramuslos de pollo con piel</li>
+            <li>3 patatas medianas</li>
+            <li>1 cebolla</li>
+            <li>4 dientes de ajo</li>
+            <li>Romero, aceite, sal, pimienta</li>
+          </ul>
+          <div class="recipe-section-title">Pasos</div>
+          <ol class="steps-list">
+            <li>Precalienta horno a 200°C.</li>
+            <li>Patata en rodajas y cebolla en juliana en la bandeja. Sal y aceite.</li>
+            <li>Coloca los contramuslos encima con piel hacia arriba. Ajo, romero, sal, aceite.</li>
+            <li>Hornea 40-45 min. Los últimos 5 min con gratinador para que la piel cruja.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="option option-c">
+        <div class="option-label"><span class="badge badge-c">C</span><span class="who-tag">extra</span></div>
+        <div class="dish-name">Contramuslos al horno con miel y mostaza</div>
+        <div class="dish-desc">Mismo formato pero con glaseado. Piel lacada y brillante.</div>
+        <div class="tags"><span class="tag tag-protein">🍗 ~37g proteína</span></div>
+        <div class="recipe-toggle" onclick="toggleRecipe(event, this)">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="#6B4C3B" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Ingredientes y pasos
+        </div>
+        <div class="recipe-body">
+          <div class="recipe-section-title">Ingredientes (2p)</div>
+          <ul class="ingredients-list">
+            <li>4 contramuslos con piel</li>
+            <li>2 cucharadas miel</li>
+            <li>1 cucharada mostaza de Dijon</li>
+            <li>1 cucharada salsa de soja</li>
+            <li>Ajo en polvo, aceite, sal</li>
+          </ul>
+          <div class="recipe-section-title">Pasos</div>
+          <ol class="steps-list">
+            <li>Mezcla miel, mostaza y soja en un bol.</li>
+            <li>Pinta los contramuslos con la mezcla por todos lados.</li>
+            <li>Hornea a 200°C 35-40 min. Pinta de nuevo a mitad si quieres más glaseado.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════ VIERNES ═══════════════ -->
+<div class="day-card open" onclick="toggleDay(this)">
+  <div class="day-header">
+    <div><div class="day-number">Día 05</div><div class="day-name">Viernes</div></div>
+    <div class="toggle-icon">▾</div>
+  </div>
+  <div class="day-body">
+
+    <div class="section-label">Primer plato — compartido</div>
+    <div class="options-row">
+      <div class="option option-a" style="grid-column: 1/3">
+        <div class="option-label"><span class="badge badge-shared">A + B</span><span class="who-tag">los dos</span></div>
+        <div class="dish-name">Ensalada verde con aguacate y vinagreta de miel</div>
+        <div class="dish-desc">Fresca y ligera para cerrar la semana.</div>
+        <div class="tags"><span class="tag tag-protein">🌿 verdura</span></div>
+        <div class="recipe-toggle" onclick="toggleRecipe(event, this)">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="#6B4C3B" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Ingredientes y pasos
+        </div>
+        <div class="recipe-body">
+          <div class="recipe-section-title">Ingredientes (2p)</div>
+          <ul class="ingredients-list">
+            <li>150g mezclum o lechuga</li>
+            <li>1 aguacate</li>
+            <li>1 pepino</li>
+            <li>Semillas de girasol</li>
+            <li>Aceite, vinagre de manzana, 1 cdta miel, sal</li>
+          </ul>
+          <div class="recipe-section-title">Pasos</div>
+          <ol class="steps-list">
+            <li>Tuesta las semillas en sartén seca 1 min.</li>
+            <li>Monta la ensalada con el aguacate en láminas y el pepino en rodajas.</li>
+            <li>Vinagreta: mezcla aceite, vinagre, miel y sal en un vasito.</li>
+            <li>Aliña en el momento de servir.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="option option-c">
+        <div class="option-label"><span class="badge badge-c">C</span><span class="who-tag">extra</span></div>
+        <div class="dish-name">Sopa de tomate asado</div>
+        <div class="dish-desc">Tomates al horno, batidos. Concentrado y muy sabroso.</div>
+        <div class="tags"><span class="tag tag-protein">🌿 verdura</span></div>
+        <div class="recipe-toggle" onclick="toggleRecipe(event, this)">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="#6B4C3B" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Ingredientes y pasos
+        </div>
+        <div class="recipe-body">
+          <div class="recipe-section-title">Ingredientes (2p)</div>
+          <ul class="ingredients-list">
+            <li>600g tomates maduros partidos por la mitad</li>
+            <li>1 cebolla en cuartos</li>
+            <li>4 dientes de ajo con piel</li>
+            <li>Aceite, sal, tomillo, 200ml caldo</li>
+          </ul>
+          <div class="recipe-section-title">Pasos</div>
+          <ol class="steps-list">
+            <li>Coloca todo en bandeja, aceite y sal generosos. Horno 200°C, 30 min.</li>
+            <li>Pela los ajos asados y añade todo al vaso batidor con el caldo.</li>
+            <li>Tritura, cuela si quieres más fino. Rectifica sal.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Segundo plato</div>
+    <div class="options-row">
+      <div class="option option-a">
+        <div class="option-label"><span class="badge badge-a">A</span><span class="who-tag">tú</span></div>
+        <div class="dish-name">Atún con feta, tomate y aceitunas</div>
+        <div class="dish-desc">Vuelta y vuelta. Rosado por dentro.</div>
+        <div class="tags"><span class="tag tag-protein">🐟 ~44g proteína</span></div>
+        <div class="recipe-toggle" onclick="toggleRecipe(event, this)">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="#6B4C3B" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Ingredientes y pasos
+        </div>
+        <div class="recipe-body">
+          <div class="recipe-section-title">Ingredientes (1p)</div>
+          <ul class="ingredients-list">
+            <li>1 lomo de atún fresco (~200g)</li>
+            <li>60g queso feta</li>
+            <li>Tomate en dados</li>
+            <li>Aceitunas negras</li>
+            <li>Orégano, aceite, limón, sal</li>
+          </ul>
+          <div class="recipe-section-title">Pasos</div>
+          <ol class="steps-list">
+            <li>Plancha muy caliente con un poco de aceite.</li>
+            <li>Atún salpimentado, 90 segundos por cada lado. Que quede rosado dentro.</li>
+            <li>Monta la base: tomate, aceitunas y feta desmigado.</li>
+            <li>Coloca el atún encima, orégano y limón.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="option option-b">
+        <div class="option-label"><span class="badge badge-b">B</span><span class="who-tag">María</span></div>
+        <div class="dish-name">Atún con tomate, aceitunas y alcaparras</div>
+        <div class="dish-desc">Mismo atún. Las alcaparras dan el punto salino del feta.</div>
+        <div class="tags"><span class="tag tag-protein">🐟 ~43g proteína</span><span class="tag tag-noqueso">🧀 sin queso</span></div>
+        <div class="recipe-toggle" onclick="toggleRecipe(event, this)">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="#6B4C3B" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Ingredientes y pasos
+        </div>
+        <div class="recipe-body">
+          <div class="recipe-section-title">Ingredientes (1p)</div>
+          <ul class="ingredients-list">
+            <li>1 lomo de atún fresco (~200g)</li>
+            <li>Tomate en dados</li>
+            <li>Aceitunas negras</li>
+            <li>1 cucharada de alcaparras</li>
+            <li>Orégano, aceite, limón, sal</li>
+          </ul>
+          <div class="recipe-section-title">Pasos</div>
+          <ol class="steps-list">
+            <li>Igual que la opción A.</li>
+            <li>En la base, sustituye el feta por las alcaparras.</li>
+            <li>Coloca el atún encima, orégano y limón.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="option option-c">
+        <div class="option-label"><span class="badge badge-c">C</span><span class="who-tag">extra</span></div>
+        <div class="dish-name">Huevos rotos con jamón ibérico</div>
+        <div class="dish-desc">Viernes de capricho. Rápido, contundente y sin queso.</div>
+        <div class="tags"><span class="tag tag-protein">🥚 ~28g proteína</span></div>
+        <div class="recipe-toggle" onclick="toggleRecipe(event, this)">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="#6B4C3B" stroke-width="1.5" stroke-linecap="round"/></svg>
+          Ingredientes y pasos
+        </div>
+        <div class="recipe-body">
+          <div class="recipe-section-title">Ingredientes (2p)</div>
+          <ul class="ingredients-list">
+            <li>4 huevos</li>
+            <li>100g jamón ibérico en lonchas</li>
+            <li>3 patatas medianas</li>
+            <li>Aceite de oliva, sal</li>
+          </ul>
+          <div class="recipe-section-title">Pasos</div>
+          <ol class="steps-list">
+            <li>Fríe las patatas en aceite abundante a fuego medio hasta tiernas y doradas.</li>
+            <li>Escurre y coloca en el plato. Sala.</li>
+            <li>Fríe los huevos con el aceite bien caliente para que los bordes queden crujientes.</li>
+            <li>Coloca los huevos sobre las patatas y rómpelos. Jamón por encima al servir.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <p>
+    Proteínas estimadas por plato principal · Elaboraciones sencillas<br>
+    Pasta · Arroz · Fajitas → fines de semana<br>
+    <strong style="color: var(--terracotta)">Buen provecho</strong>
+  </p>
+</footer>
+
+</div>
+
+<script>
+  function toggleDay(card) {
+    card.classList.toggle('open');
+  }
+  function toggleRecipe(e, btn) {
+    e.stopPropagation();
+    btn.classList.toggle('open');
+    btn.nextElementSibling.classList.toggle('open');
+  }
+</script>
+</body>
+</html>
